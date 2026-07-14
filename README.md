@@ -1,65 +1,199 @@
-# ELMo vs BERT Mini Lab (TensorFlow)
+# ELMo vs BERT Mini Lab
 
-A small, step-by-step Python project for **understanding contextual word embeddings in practice**, using **ELMo and BERT** with **TensorFlow 2** and **TensorFlow Hub**.
+Hands-on NLP mini-lab for inspecting contextual word embeddings with **ELMo**, **BERT**, and a small custom **Transformer** built with TensorFlow/Keras.
 
-The goal of this mini-lab is **not training or fine-tuning**, but **inspection, comparison and intuition**.
+This project is not about training a new model. It is about opening the black box: checking model inputs, tensor shapes, token-level outputs, sentence-level representations, contextual similarity, padding masks, and attention weights.
 
-We focus on:
-- what **ELMo and BERT take as input**,
-- what **exact tensors they output**,
-- how **token-level and sentence-level embeddings differ**,
-- how **contextual meaning emerges**,
-- and how **ELMo and BERT differ conceptually and practically**.
-
-This repository is designed as a **hands-on notebook replacement** — everything is explicit, printed, and measurable.
+Polish version: [README.pl.md](README.pl.md)
 
 ---
 
-## Learning Goals
+## Why This Project Exists
 
-By the end of this mini-lab you should clearly understand:
+Contextual embeddings are easy to use and easy to misunderstand.
 
-- why contextual embeddings ≠ static word vectors,
-- how **ELMo** and **BERT** represent tokens internally,
-- how **subword tokenization** (BERT) changes embedding inspection,
-- what “sentence embedding” actually means in each model,
-- why the same word has different vectors in different contexts.
+The same word can have different meanings depending on context:
+
+- "central **bank**" means a financial institution,
+- "river **bank**" means land near water.
+
+This lab inspects how contextual models represent that difference numerically. It prints real tensor outputs, compares token vectors, and shows how model internals can be measured instead of treated as magic.
 
 ---
 
-## Project Structure
+## What You Can Learn
 
-```
-elmo-mini-lab/
-│
+By running the scripts you can inspect:
+
+- how ELMo is loaded from TensorFlow Hub and BERT from TensorFlow Hub/Kaggle Models,
+- what tensors they expose,
+- the difference between sentence-level and token-level embeddings,
+- why BERT needs preprocessing and WordPiece tokenization,
+- how contextual vectors for the same word differ across sentences,
+- how padding masks affect self-attention,
+- what a minimal Transformer block returns.
+
+---
+
+## Repository Structure
+
+```text
+.
+├── bert/
+│   └── inspect_bert.py
+├── elmo/
+│   ├── context_demo_bank.py
+│   ├── inspect_elmo.py
+│   └── token_vs_sentence.py
+├── transformer/
+│   ├── inspect_transformer.py
+│   ├── mini_transformer.py
+│   └── padding_mask_and_weights.py
+├── test_env.py
 ├── requirements.txt
-│
-├── ### ELMo files
-├── elmo
-│   ├── inspect_elmo.py # Inspect available ELMo outputs and tensor shapes
-│   ├── token_vs_sentence.py # Compare sentence-level and token-level embeddings
-│   └── context_demo_bank.py # Contextual demo: "bank" in different meanings
-│
-├── ### Mini-Transformer
-├── transformer
-│   ├── mini_transformer.py # A simple Transformer model for testing embeddings
-│   ├── inspect_transformer.py # Inspect mini transformer outputs and tensor shapes
-│   └── padding_mask_and_weights.py # Inspect padding masking and attention weights
-│
-├── ### BERT files
-└── bert
-    └── inspect_bert.py # Inspect BERT outputs and tensor shapes
+├── RUN.md
+├── README.md
+├── README.pl.md
+├── PORTFOLIO_CASE_STUDY.md
+└── PORTFOLIO_CASE_STUDY.pl.md
 ```
 
 ---
 
-## Requirements
+## Experiments
 
-- Python **3.9+**
-- TensorFlow **2.10+**
+### 1. ELMo output inspection
+
+File: `elmo/inspect_elmo.py`
+
+Loads ELMo and prints available SavedModel signatures and output tensor metadata.
+
+Goal:
+
+- understand available outputs before using them,
+- inspect tensor names, shapes, and dtypes.
+
+Run:
+
+```bash
+python elmo/inspect_elmo.py
+```
+
+### 2. Sentence vs token embeddings
+
+File: `elmo/token_vs_sentence.py`
+
+Detects 2D and 3D tensors from ELMo outputs:
+
+- 2D tensors usually represent sentence-level or pooled embeddings,
+- 3D tensors usually represent token-level embeddings.
+
+Run:
+
+```bash
+python elmo/token_vs_sentence.py
+```
+
+Typical shapes:
+
+```text
+sentence-level: [batch_size, embedding_dim]
+token-level:    [batch_size, sequence_length, embedding_dim]
+```
+
+### 3. Contextual meaning demo: "bank"
+
+File: `elmo/context_demo_bank.py`
+
+Compares the token vector for `bank` in two contexts:
+
+```text
+The central bank raised interest rates yesterday.
+A fisherman rested on the river bank at sunset.
+```
+
+The script extracts token-level embeddings and computes cosine similarity between the two `bank` vectors.
+
+Run:
+
+```bash
+python elmo/context_demo_bank.py
+```
+
+Expected observation:
+
+- the vectors are not identical,
+- cosine similarity is lower than 1,
+- the model encodes context, not only the spelling of the token.
+
+### 4. BERT output inspection
+
+File: `bert/inspect_bert.py`
+
+Loads BERT preprocessing and encoder models, then inspects:
+
+- WordPiece tokens and their `sequence_output` vectors,
+- the contextual vectors of `bank` in both sentences,
+- cosine similarity between BERT `pooled_output` values,
+- cosine similarity after mean pooling content tokens without `[CLS]`, `[SEP]`,
+  and padding.
+
+The standard BERT `pooled_output` is reported for inspection, but it should not
+be interpreted as a sentence embedding optimized for semantic similarity.
+
+Run:
+
+```bash
+python bert/inspect_bert.py
+```
+
+Typical BERT shapes:
+
+```text
+pooled_output:   [batch_size, 768]
+sequence_output: [batch_size, sequence_length, 768]
+```
+
+### 5. Mini Transformer
+
+Files:
+
+- `transformer/mini_transformer.py`
+- `transformer/inspect_transformer.py`
+- `transformer/padding_mask_and_weights.py`
+
+This part implements a small Transformer block using:
+
+- token embeddings,
+- positional embeddings,
+- `tf.keras.layers.MultiHeadAttention`,
+- residual connections,
+- layer normalization,
+- feed-forward layers,
+- optional attention score inspection.
+
+Run:
+
+```bash
+python transformer/inspect_transformer.py
+python transformer/padding_mask_and_weights.py
+```
+
+This is intentionally small. Its purpose is educational: make attention and masking easier to inspect.
+
+---
+
+## Installation
+
+Requirements:
+
+- Python 3.9+
+- TensorFlow 2.10+
 - TensorFlow Hub
 - TensorFlow Text
 - NumPy
+
+Practical note: use a Python version supported by your TensorFlow build. For older TensorFlow 2.10-era Windows setups, Python 3.9-3.10 is usually the safest choice.
 
 Install dependencies:
 
@@ -67,133 +201,74 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-# Step-by-Step Overview
-
-## Part 1. ELMo model
-
-### 1. Inspect the ELMo model
-File: inspect_elmo.py
-
-This script:
-
-- loads ELMo from TensorFlow Hub,
-
-- prints available SavedModel signatures,
-
-- shows all output tensors, their names, shapes and data types.
-
-Purpose:
-
-Understand what exactly comes out of ELMo before using it.
-
-Run:
-```bash
-python inspect_elmo.py
-```
-
-
-### 2. Sentence vs Token embeddings
-File: token_vs_sentence.py
-
-This script:
-
-- detects 2D outputs (sentence-level embeddings),
-
-- detects 3D outputs (token-level embeddings),
-
-- prints example vectors and their norms.
-
-Purpose:
-
-See the structural difference between pooled sentence embeddings and per-token embeddings.
-
-Run:
+Check the environment:
 
 ```bash
-python token_vs_sentence.py
+python test_env.py
 ```
 
-### 3. Contextual meaning demo: bank
-File: context_demo_bank.py
+Note: the ELMo and BERT scripts load models from remote model hubs. The first run requires internet access and may take longer because the models need to be downloaded.
 
-This script compares the word "bank" in two sentences:
-
-- financial context
-
-- river context
-
-It:
-
-- extracts token-level embeddings,
-
-- finds the embedding of "bank" in each sentence,
-
-- computes cosine similarity between them.
-
-Purpose:
-
-Demonstrate contextual embeddings in the most intuitive way.
-
-Run:
-
-```bash
-python context_demo_bank.py
-```
-
-#### Expected result:
-
-- cosine similarity significantly lower than 1
-
-- showing that ELMo encodes meaning, not just spelling
-
-Output embeddings are context-dependent
-
-Token embeddings have shape:
-```
-[batch_size, sequence_length, embedding_dim]
-```
-
-Sentence embeddings have shape:
-```
-[batch_size, embedding_dim]
-```
-
-## Part 2: BERT — contextual subword embeddings
-
-Unlike ELMo, BERT:
-
-uses WordPiece tokenization,
-
-produces embeddings per layer,
-
-represents sentences via a special [CLS] token.
-
-This section mirrors the ELMo experiments step by step.
-
-### 4. Inspecting the BERT model
-
-File: inspect_bert.py
-
-This script:
-
-loads BERT from TensorFlow Hub,
-
-prints all available outputs,
-
-inspects shapes such as:
-
-[batch_size, seq_len, hidden_dim]
-
-Purpose:
-Understand what BERT outputs before interpreting them.
+If TensorFlow prints CUDA warnings such as `cudart64_110.dll not found`, it usually means GPU libraries are not installed. The lab can still run on CPU.
 
 ---
 
-## References & Licenses
+## Suggested Run Order
 
-### Models
-*   **ELMo**: Peters et al., [Deep contextualized word representations](https://arxiv.org/abs/1802.05365), 2018. Source: [TF Hub](https://tfhub.dev/google/elmo/3). License: [Apache 2.0](https://www.apache.org).
-*   **BERT**: Devlin et al., [BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding](https://arxiv.org/abs/1810.04805), 2018. Source: [TF Hub](https://www.kaggle.com/models/tensorflow/bert/tensorFlow2/bert-en-uncased-l-12-h-768-a-12). License: [Apache 2.0](https://www.apache.org).
+```bash
+python test_env.py
+python elmo/inspect_elmo.py
+python elmo/token_vs_sentence.py
+python elmo/context_demo_bank.py
+python bert/inspect_bert.py
+python transformer/inspect_transformer.py
+python transformer/padding_mask_and_weights.py
+```
 
-### License for the project
-My original code in this repository is licensed under the **MIT License**.
+See also: [RUN.md](RUN.md)
+
+---
+
+## Limitations
+
+This is a learning lab, not a production ML service.
+
+Current limitations:
+
+- no automated result snapshots,
+- no visualization layer yet,
+- no unit tests around numeric behavior,
+- BERT inspection is intentionally basic,
+- remote model downloads are required on first run.
+
+These limitations are also good next-step opportunities.
+
+---
+
+## Next Improvements
+
+Potential extensions:
+
+- add saved example outputs in `docs/results/`,
+- add charts for cosine similarity comparisons,
+- compare more ambiguous words,
+- inspect BERT layer-wise hidden states,
+- add a notebook version for interactive exploration,
+- add tests for token index detection and tensor shape assumptions,
+- add screenshots or terminal captures for the GitHub README.
+
+---
+
+## References
+
+- ELMo: Peters et al., [Deep contextualized word representations](https://arxiv.org/abs/1802.05365), 2018.
+- BERT: Devlin et al., [BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding](https://arxiv.org/abs/1810.04805), 2018.
+- TensorFlow Hub: [https://www.tensorflow.org/hub](https://www.tensorflow.org/hub)
+
+---
+
+## License
+
+The original code in this repository is licensed under the MIT License.
+
+External models are distributed under their respective licenses.

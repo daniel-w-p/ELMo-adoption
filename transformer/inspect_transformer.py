@@ -1,3 +1,7 @@
+import os
+
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+
 import numpy as np
 
 from mini_transformer import MiniTransformer
@@ -41,8 +45,9 @@ def cosine(a, b, eps=1e-9):
     b = b / (np.linalg.norm(b) + eps)
     return float(np.dot(a, b))
 
-bank_idx = tokenized[0].index("bank")
+bank_idx_1 = tokenized[0].index("bank")
+bank_idx_2 = tokenized[1].index("bank")
 
-v1 = out[0, bank_idx]
-v2 = out[1, bank_idx]
+v1 = out[0, bank_idx_1]
+v2 = out[1, bank_idx_2]
 print("Cosine similarity (mini-Transformer) of 'bank':", cosine(v1, v2))

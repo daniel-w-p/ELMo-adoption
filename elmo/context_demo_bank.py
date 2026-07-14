@@ -1,3 +1,7 @@
+import os
+
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+
 import tensorflow as tf
 import tensorflow_hub as hub
 import numpy as np
@@ -76,7 +80,7 @@ def main():
 
     print("---------------------")
     v1 = out["lstm_outputs2"].numpy()[0, i1] - out["elmo"].numpy()[0, i1]
-    v2 = out["lstm_outputs2"].numpy()[1, i2] - out["elmo"].numpy()[0, i2]
+    v2 = out["lstm_outputs2"].numpy()[1, i2] - out["elmo"].numpy()[1, i2]
     print("Cosine similarity of differences (context - full meaning) between bank in finance and bank in river: ", cosine(v1, v2))
 
     print("---------------------")
@@ -87,6 +91,7 @@ def main():
         v1 = out["lstm_outputs1"].numpy()[0, i] - out["elmo"].numpy()[0, i]
         v2 = out["lstm_outputs1"].numpy()[0, i1] - out["elmo"].numpy()[0, i1]
         first_sentence.append(cosine(v1, v2))
+    for i, tok in enumerate(t2):
         v1 = out["lstm_outputs1"].numpy()[1, i] - out["elmo"].numpy()[1, i]
         v2 = out["lstm_outputs1"].numpy()[1, i2] - out["elmo"].numpy()[1, i2]
         second_sentence.append(cosine(v1, v2))
@@ -101,6 +106,7 @@ def main():
         v1 = out["lstm_outputs2"].numpy()[0, i] - out["elmo"].numpy()[0, i]
         v2 = out["lstm_outputs2"].numpy()[0, i1] - out["elmo"].numpy()[0, i1]
         first_sentence.append(cosine(v1, v2))
+    for i, tok in enumerate(t2):
         v1 = out["lstm_outputs2"].numpy()[1, i] - out["elmo"].numpy()[1, i]
         v2 = out["lstm_outputs2"].numpy()[1, i2] - out["elmo"].numpy()[1, i2]
         second_sentence.append(cosine(v1, v2))
