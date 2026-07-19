@@ -4,7 +4,7 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
 import numpy as np
 
-from mini_transformer import MiniTransformer
+from .mini_transformer import MiniTransformer
 
 # simple whitespace tokenizer
 sentences = [

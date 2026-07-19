@@ -39,18 +39,23 @@ By running the scripts you can inspect:
 
 ```text
 .
-├── bert/
-│   └── inspect_bert.py
-├── elmo/
-│   ├── context_demo_bank.py
-│   ├── inspect_elmo.py
-│   └── token_vs_sentence.py
-├── transformer/
-│   ├── inspect_transformer.py
-│   ├── mini_transformer.py
-│   └── padding_mask_and_weights.py
-├── test_env.py
+├── notebooks/
+│   ├── elmo_bert_lab.en.ipynb
+│   └── elmo_bert_lab.pl.ipynb
+├── src/
+│   ├── bert/
+│   │   └── inspect_bert.py
+│   ├── elmo/
+│   │   ├── context_demo_bank.py
+│   │   ├── inspect_elmo.py
+│   │   └── token_vs_sentence.py
+│   ├── transformer/
+│   │   ├── inspect_transformer.py
+│   │   ├── mini_transformer.py
+│   │   └── padding_mask_and_weights.py
+│   └── test_env.py
 ├── requirements.txt
+├── requirements-notebook.txt
 ├── RUN.md
 ├── README.md
 ├── README.pl.md
@@ -64,7 +69,7 @@ By running the scripts you can inspect:
 
 ### 1. ELMo output inspection
 
-File: `elmo/inspect_elmo.py`
+File: `src/elmo/inspect_elmo.py`
 
 Loads ELMo and prints available SavedModel signatures and output tensor metadata.
 
@@ -76,12 +81,12 @@ Goal:
 Run:
 
 ```bash
-python elmo/inspect_elmo.py
+python -m src.elmo.inspect_elmo
 ```
 
 ### 2. Sentence vs token embeddings
 
-File: `elmo/token_vs_sentence.py`
+File: `src/elmo/token_vs_sentence.py`
 
 Detects 2D and 3D tensors from ELMo outputs:
 
@@ -91,7 +96,7 @@ Detects 2D and 3D tensors from ELMo outputs:
 Run:
 
 ```bash
-python elmo/token_vs_sentence.py
+python -m src.elmo.token_vs_sentence
 ```
 
 Typical shapes:
@@ -103,7 +108,7 @@ token-level:    [batch_size, sequence_length, embedding_dim]
 
 ### 3. Contextual meaning demo: "bank"
 
-File: `elmo/context_demo_bank.py`
+File: `src/elmo/context_demo_bank.py`
 
 Compares the token vector for `bank` in two contexts:
 
@@ -117,7 +122,7 @@ The script extracts token-level embeddings and computes cosine similarity betwee
 Run:
 
 ```bash
-python elmo/context_demo_bank.py
+python -m src.elmo.context_demo_bank
 ```
 
 Expected observation:
@@ -128,7 +133,7 @@ Expected observation:
 
 ### 4. BERT output inspection
 
-File: `bert/inspect_bert.py`
+File: `src/bert/inspect_bert.py`
 
 Loads BERT preprocessing and encoder models, then inspects:
 
@@ -144,7 +149,7 @@ be interpreted as a sentence embedding optimized for semantic similarity.
 Run:
 
 ```bash
-python bert/inspect_bert.py
+python -m src.bert.inspect_bert
 ```
 
 Typical BERT shapes:
@@ -158,9 +163,9 @@ sequence_output: [batch_size, sequence_length, 768]
 
 Files:
 
-- `transformer/mini_transformer.py`
-- `transformer/inspect_transformer.py`
-- `transformer/padding_mask_and_weights.py`
+- `src/transformer/mini_transformer.py`
+- `src/transformer/inspect_transformer.py`
+- `src/transformer/padding_mask_and_weights.py`
 
 This part implements a small Transformer block using:
 
@@ -175,8 +180,8 @@ This part implements a small Transformer block using:
 Run:
 
 ```bash
-python transformer/inspect_transformer.py
-python transformer/padding_mask_and_weights.py
+python -m src.transformer.inspect_transformer
+python -m src.transformer.padding_mask_and_weights
 ```
 
 This is intentionally small. Its purpose is educational: make attention and masking easier to inspect.
@@ -204,7 +209,7 @@ pip install -r requirements.txt
 Check the environment:
 
 ```bash
-python test_env.py
+python -m src.test_env
 ```
 
 Note: the ELMo and BERT scripts load models from remote model hubs. The first run requires internet access and may take longer because the models need to be downloaded.
@@ -216,16 +221,24 @@ If TensorFlow prints CUDA warnings such as `cudart64_110.dll not found`, it usua
 ## Suggested Run Order
 
 ```bash
-python test_env.py
-python elmo/inspect_elmo.py
-python elmo/token_vs_sentence.py
-python elmo/context_demo_bank.py
-python bert/inspect_bert.py
-python transformer/inspect_transformer.py
-python transformer/padding_mask_and_weights.py
+python -m src.test_env
+python -m src.elmo.inspect_elmo
+python -m src.elmo.token_vs_sentence
+python -m src.elmo.context_demo_bank
+python -m src.bert.inspect_bert
+python -m src.transformer.inspect_transformer
+python -m src.transformer.padding_mask_and_weights
 ```
 
 See also: [RUN.md](RUN.md)
+
+For a guided walkthrough, open
+[the English notebook](notebooks/elmo_bert_lab.en.ipynb) or
+[the Polish notebook](notebooks/elmo_bert_lab.pl.ipynb).
+
+Install its optional dependencies with
+`pip install -r requirements-notebook.txt`, then run `jupyter lab` from the
+repository root.
 
 ---
 

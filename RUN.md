@@ -2,11 +2,12 @@
 
 Quick command reference for the ELMo vs BERT Mini Lab.
 
-Polish note: ten plik jest skróconą instrukcją uruchomienia. Pełny opis po polsku znajduje się w [README.pl.md](README.pl.md).
-
----
+Polish note: ten plik jest skróconą instrukcją uruchomienia. Pełny opis po
+polsku znajduje się w [README.pl.md](README.pl.md).
 
 ## 1. Install dependencies
+
+Run all commands from the repository root:
 
 ```bash
 pip install -r requirements.txt
@@ -15,7 +16,7 @@ pip install -r requirements.txt
 ## 2. Check environment
 
 ```bash
-python test_env.py
+python -m src.test_env
 ```
 
 ## 3. Run ELMo experiments
@@ -23,25 +24,25 @@ python test_env.py
 Inspect available ELMo outputs:
 
 ```bash
-python elmo/inspect_elmo.py
+python -m src.elmo.inspect_elmo
 ```
 
 Compare sentence-level and token-level embeddings:
 
 ```bash
-python elmo/token_vs_sentence.py
+python -m src.elmo.token_vs_sentence
 ```
 
-Run contextual meaning demo for the word `bank`:
+Run the contextual meaning demo for the word `bank`:
 
 ```bash
-python elmo/context_demo_bank.py
+python -m src.elmo.context_demo_bank
 ```
 
 ## 4. Run BERT inspection
 
 ```bash
-python bert/inspect_bert.py
+python -m src.bert.inspect_bert
 ```
 
 ## 5. Run mini Transformer experiments
@@ -49,27 +50,41 @@ python bert/inspect_bert.py
 Inspect output vectors:
 
 ```bash
-python transformer/inspect_transformer.py
+python -m src.transformer.inspect_transformer
 ```
 
 Inspect padding masks and attention weights:
 
 ```bash
-python transformer/padding_mask_and_weights.py
+python -m src.transformer.padding_mask_and_weights
 ```
-
----
 
 ## Suggested full sequence
 
 ```bash
-python test_env.py
-python elmo/inspect_elmo.py
-python elmo/token_vs_sentence.py
-python elmo/context_demo_bank.py
-python bert/inspect_bert.py
-python transformer/inspect_transformer.py
-python transformer/padding_mask_and_weights.py
+python -m src.test_env
+python -m src.elmo.inspect_elmo
+python -m src.elmo.token_vs_sentence
+python -m src.elmo.context_demo_bank
+python -m src.bert.inspect_bert
+python -m src.transformer.inspect_transformer
+python -m src.transformer.padding_mask_and_weights
 ```
 
-Note: ELMo and BERT models are downloaded on first use, so the first run requires internet access.
+## Guided notebooks
+
+- English: [notebooks/elmo_bert_lab.en.ipynb](notebooks/elmo_bert_lab.en.ipynb)
+- Polski: [notebooks/elmo_bert_lab.pl.ipynb](notebooks/elmo_bert_lab.pl.ipynb)
+
+Install the optional notebook environment, then start Jupyter from the
+repository root and open the selected notebook:
+
+```bash
+pip install -r requirements-notebook.txt
+jupyter lab
+```
+
+The notebooks execute the same modules listed above, in the same order.
+
+ELMo and BERT models are downloaded on first use, so the first run requires
+internet access.

@@ -5,7 +5,7 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 import numpy as np
 import tensorflow as tf
 
-from mini_transformer import MiniTransformer
+from .mini_transformer import MiniTransformer
 
 sentences = [
     "Yesterday I went to the bank",
